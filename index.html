@@ -1,132 +1,181 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
+<html lang="fr"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17191f">
-<meta name="description" content="MELIO 2.0.0, assistant intelligent en français.">
-<title>MELIO 2.0.0</title>
+<meta name="theme-color" content="#212121">
+<title>MELIO</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" sizes="192x192" href="./icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#17191f;--panel:#20232b;--panel2:#292d36;--text:#f3f4f6;--muted:#a5aab5;--line:#383d48}
+:root{color-scheme:dark;--bg:#212121;--panel:#303030;--text:#eee;--muted:#aaa;--border:#444}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif}
-.app{max-width:900px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
-header{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);z-index:2}
-.brand strong{display:block;font-size:21px}
-.brand span{color:var(--muted);font-size:13px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--text);padding:10px 14px}
-.intro{padding:24px 18px 10px}
-.intro h1{font-size:23px;margin:0 0 8px}
-.intro p{color:var(--muted);line-height:1.5;margin:0}
-.tools{padding:12px 18px;display:flex;gap:8px;flex-wrap:wrap}
-.tools button{font-size:13px}
-#chat{flex:1;padding:8px 16px 18px;display:flex;flex-direction:column;gap:14px}
-.message{max-width:90%;padding:12px 15px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.user{align-self:flex-end;background:#34416c}
-.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
-.label{font-size:11px;color:var(--muted);margin-bottom:5px}
-.empty{margin:auto;text-align:center;color:var(--muted);padding:30px 12px;line-height:1.6}
-.history{padding:0 16px 10px}
-.history summary{color:var(--muted);cursor:pointer;padding:8px 0}
-.history-list{display:flex;gap:7px;flex-wrap:wrap}
-.history-list button{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.composer{position:sticky;bottom:0;background:var(--bg);padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-.form{display:flex;gap:9px;align-items:flex-end;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:8px}
-textarea{flex:1;resize:none;min-height:42px;max-height:130px;border:0;background:transparent;color:var(--text);font:inherit;padding:9px;outline:none}
-.send{width:44px;height:44px;border-radius:50%;background:var(--text);color:#17191f;border:0;font-size:21px;padding:0}
-.status{text-align:center;color:var(--muted);font-size:12px;min-height:18px;padding-top:6px}
-@media(min-width:700px){
-header{padding:18px 24px}
-.intro{padding:30px 24px 12px}
-#chat{padding:12px 24px 24px}
-.composer{padding-left:24px;padding-right:24px}
-.message{max-width:78%}
+.app{min-height:100vh;display:flex;flex-direction:column;max-width:1000px;margin:auto}
+header{height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;position:sticky;top:0;background:var(--bg);z-index:2}
+.brand{font-size:20px;font-weight:700}
+.brand small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
+button{font:inherit;color:var(--text);background:transparent;border:1px solid var(--border);border-radius:18px;padding:10px 14px;cursor:pointer}
+#newChat{font-size:13px}
+main{width:100%;max-width:760px;margin:auto;flex:1;padding:25px 18px 140px}
+.welcome{min-height:58vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.logo{width:48px;height:48px;border:1px solid #555;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:22px}
+h1{font-size:clamp(25px,5vw,34px);font-weight:600;margin:0 0 9px}
+.subtitle{color:var(--muted);margin:0 0 27px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.suggestions button{text-align:left;border-radius:15px;padding:13px;background:transparent;font-size:14px}
+.suggestions span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+#chat{display:flex;flex-direction:column;gap:25px}
+.message{display:flex;gap:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#393939;font-size:12px;font-weight:700}
+.message.assistant .avatar{background:#176b57}
+.message-content{flex:1;min-width:0;padding-top:2px;line-height:1.7}
+.label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.history{max-width:760px;margin:0 auto 10px;padding:0 18px}
+.history summary{font-size:12px;color:var(--muted);cursor:pointer}
+.history-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.history-list button{font-size:12px}
+.composer-wrap{position:sticky;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 18%)}
+.composer{max-width:760px;margin:auto;border:1px solid #555;border-radius:25px;background:var(--panel);padding:9px 10px 9px 17px;display:flex;align-items:flex-end;gap:10px}
+textarea{flex:1;min-width:0;resize:none;max-height:150px;min-height:40px;background:transparent;border:0;outline:0;color:var(--text);font:16px/1.5 system-ui;padding:8px 0}
+textarea::placeholder{color:#aaa}
+.send{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:50%;background:#eee;color:#222;font-size:22px;padding:0}
+.note,.status{text-align:center;color:var(--muted);font-size:11px;margin:7px auto 0;max-width:760px;min-height:16px}
+@media(max-width:480px){
+main{padding:18px 17px 130px}
+.welcome{min-height:54vh}
+.suggestions{grid-template-columns:1fr}
+.suggestions button{padding:11px 13px}
 }
-</style>
-</head>
+</style></head>
 <body>
 <div class="app">
 <header>
-<div class="brand">
-<strong>MELIO</strong>
-<span>Version 2.0.0 · Créé par Josias</span>
-</div>
+<div class="brand">MELIO<small>Une intelligence artificielle créée par Josias</small></div>
 <button id="newChat" type="button">＋ Nouvelle discussion</button>
 </header>
 
-<section class="intro">
-<h1>Bonjour ! Je suis MELIO.</h1>
-<p>Ton assistant intelligent en français. Pose-moi une question ou demande une explication.</p>
+<main>
+<section class="welcome" id="welcome">
+<div class="logo">M</div>
+<h1>Que puis-je faire pour toi ?</h1>
+<p class="subtitle">Discute avec MELIO. Pose une question ou apprends quelque chose.</p>
+<div class="suggestions">
+<button data-prompt="Explique-moi une notion de mathématiques étape par étape.">📚 Aide scolaire<span>Comprendre un exercice</span></button>
+<button data-prompt="Apprends-moi quelque chose d'intéressant aujourd'hui.">💡 Apprendre<span>Découvrir de nouvelles choses</span></button>
+<button data-prompt="Aide-moi à écrire un programme informatique simple.">💻 Programmation<span>Créer et apprendre à coder</span></button>
+<button data-prompt="Propose-moi une énigme difficile.">🧩 Énigmes<span>Tester ma réflexion</span></button>
+</div>
 </section>
-
-<section class="tools">
-<button id="schoolBtn" type="button">📚 Aide scolaire</button>
-<button id="clearBtn" type="button">Effacer cette discussion</button>
-</section>
+<section id="chat" aria-live="polite"></section>
+</main>
 
 <details class="history">
-<summary>Mes discussions enregistrées</summary>
+<summary>Discussions enregistrées</summary>
 <div class="history-list" id="historyList"></div>
 </details>
 
-<main id="chat" aria-live="polite"></main>
-
-<section class="composer">
-<form class="form" id="chatForm">
-<textarea id="question" rows="1" maxlength="4000" placeholder="Envoyer un message à MELIO…" aria-label="Ton message"></textarea>
+<section class="composer-wrap">
+<form class="composer" id="chatForm">
+<textarea id="question" rows="1" maxlength="4000" placeholder="Message à MELIO" aria-label="Message à MELIO"></textarea>
 <button class="send" type="submit" aria-label="Envoyer">↑</button>
 </form>
-<div class="status" id="status">La mémoire de cette discussion est enregistrée sur cet appareil.</div>
+<div class="note">MELIO peut faire des erreurs. Vérifie les informations importantes.</div>
+<div class="status" id="status"></div>
 </section>
 </div>
 
 <script>
-(() => {
-"use strict";
+(()=>{
+'use strict';
 
-const API_URL="https://josias-ia-worker.josiaskangudia.workers.dev/";
-const STORAGE_KEY="melio_2_conversations";
+const API_URL='https://josias-ia-worker.josiaskangudia.workers.dev/';
+const KEY='melio_2_conversations';
 
-const chat=document.getElementById("chat");
-const box=document.getElementById("question");
-const form=document.getElementById("chatForm");
-const status=document.getElementById("status");
-const historyList=document.getElementById("historyList");
+const chat=document.getElementById('chat');
+const welcome=document.getElementById('welcome');
+const box=document.getElementById('question');
+const form=document.getElementById('chatForm');
+const status=document.getElementById('status');
+const historyList=document.getElementById('historyList');
 
-let conversations=load();
+let conversations=[];
+try{
+const saved=JSON.parse(localStorage.getItem(KEY)||'[]');
+if(Array.isArray(saved))conversations=saved;
+}catch{}
+
 let activeId=null;
 let busy=false;
 
-function load(){
-try{
-const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-return Array.isArray(x)?x:[];
-}catch{
-return [];
-}
+function current(){
+return conversations.find(c=>c.id===activeId);
 }
 
 function save(){
 try{
-localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations.slice(0,30)));
+localStorage.setItem(KEY,JSON.stringify(conversations.slice(0,30)));
 renderHistory();
 }catch{
-status.textContent="Stockage du téléphone indisponible.";
+status.textContent='Stockage indisponible.';
 }
 }
 
-function current(){
-return conversations.find(x=>x.id===activeId);
+function renderHistory(){
+historyList.replaceChildren();
+if(!conversations.length){
+historyList.textContent='Aucune discussion.';
+return;
+}
+conversations.forEach(c=>{
+const b=document.createElement('button');
+b.textContent=c.title||'Discussion';
+b.type='button';
+b.onclick=()=>{
+activeId=c.id;
+render();
+};
+historyList.append(b);
+});
+}
+
+function render(){
+chat.replaceChildren();
+const c=current();
+const has=!!(c&&c.messages.length);
+welcome.hidden=has;
+if(!has)return;
+
+c.messages.forEach(m=>{
+const row=document.createElement('article');
+row.className='message';
+
+const av=document.createElement('div');
+av.className='avatar';
+av.textContent=m.role==='user'?'V':'M';
+
+const body=document.createElement('div');
+body.className='message-content';
+
+const label=document.createElement('div');
+label.className='label';
+label.textContent=m.role==='user'?'Vous':'MELIO';
+
+const text=document.createElement('div');
+text.textContent=m.content;
+
+body.append(label,text);
+row.append(av,body);
+chat.append(row);
+});
+
+window.scrollTo(0,document.body.scrollHeight);
 }
 
 function newChat(){
 const c={
 id:String(Date.now()),
-title:"Nouvelle discussion",
-messages:[],
-updated:Date.now()
+title:'Nouvelle discussion',
+messages:[]
 };
 conversations.unshift(c);
 activeId=c.id;
@@ -135,61 +184,11 @@ render();
 box.focus();
 }
 
-function renderHistory(){
-historyList.replaceChildren();
-
-if(!conversations.length){
-historyList.textContent="Aucune discussion enregistrée.";
-return;
-}
-
-conversations.forEach(c=>{
-const b=document.createElement("button");
-b.type="button";
-b.textContent=c.title||"Discussion";
-b.addEventListener("click",()=>{
-activeId=c.id;
-render();
-});
-historyList.appendChild(b);
-});
-}
-
-function render(){
-chat.replaceChildren();
-const c=current();
-
-if(!c||!c.messages.length){
-const d=document.createElement("div");
-d.className="empty";
-d.textContent="💡\nCommence une discussion avec MELIO.";
-chat.appendChild(d);
-return;
-}
-
-c.messages.forEach(m=>{
-const a=document.createElement("article");
-a.className="message "+(m.role==="user"?"user":"assistant");
-
-const l=document.createElement("div");
-l.className="label";
-l.textContent=m.role==="user"?"Vous":"MELIO";
-
-const t=document.createElement("div");
-t.textContent=m.content;
-
-a.append(l,t);
-chat.appendChild(a);
-});
-
-chat.scrollTop=chat.scrollHeight;
-}
-
-function answerOf(x){
-if(typeof x==="string")return x;
-if(typeof x?.response==="string")return x.response;
-if(typeof x?.result?.response==="string")return x.result.response;
-return "Je n'ai pas reçu de réponse lisible. Réessaie.";
+function answer(x){
+return typeof x==='string'?x:
+typeof x?.response==='string'?x.response:
+typeof x?.result?.response==='string'?x.result.response:
+'Je n’ai pas reçu de réponse lisible. Réessaie.';
 }
 
 async function send(text){
@@ -197,61 +196,49 @@ if(busy)return;
 if(!activeId)newChat();
 
 const c=current();
+c.messages.push({role:'user',content:text});
 
-c.messages.push({role:"user",content:text});
-
-if(c.messages.filter(m=>m.role==="user").length===1){
-c.title=text.slice(0,36)+(text.length>36?"…":"");
+if(c.messages.filter(m=>m.role==='user').length===1){
+c.title=text.slice(0,36)+(text.length>36?'…':'');
 }
 
-c.updated=Date.now();
 save();
 render();
 
 busy=true;
-status.textContent="MELIO réfléchit…";
+status.textContent='MELIO réfléchit…';
 
-const btn=form.querySelector("button");
+const btn=form.querySelector('button');
 btn.disabled=true;
 
 try{
-const messages=c.messages.slice(-20).map(m=>({
-role:m.role,
-content:m.content
-}));
-
 const r=await fetch(API_URL,{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({messages})
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({messages:c.messages.slice(-20)})
 });
 
 const data=await r.json().catch(()=>({}));
 
-if(!r.ok){
-throw new Error(data.error||"Erreur serveur "+r.status);
-}
+if(!r.ok)throw Error(data.error||'Erreur serveur '+r.status);
 
 c.messages.push({
-role:"assistant",
-content:answerOf(data)
+role:'assistant',
+content:answer(data)
 });
 
-c.updated=Date.now();
 save();
 render();
-
-status.textContent="Réponse reçue · mémoire enregistrée sur cet appareil.";
+status.textContent='';
 
 }catch(e){
 c.messages.push({
-role:"assistant",
-content:"Je n'arrive pas à joindre mon cerveau IA. Vérifie Internet et réessaie.\n\nDétail : "+e.message
+role:'assistant',
+content:'Je n’arrive pas à joindre mon service IA. Vérifie Internet et réessaie.\n\nDétail : '+e.message
 });
-
 save();
 render();
-status.textContent="Connexion impossible.";
+status.textContent='Connexion impossible.';
 
 }finally{
 busy=false;
@@ -260,49 +247,34 @@ box.focus();
 }
 }
 
-form.addEventListener("submit",e=>{
+form.onsubmit=e=>{
 e.preventDefault();
-
 const s=box.value.trim();
-
 if(!s||busy)return;
-
-box.value="";
-box.style.height="auto";
+box.value='';
+box.style.height='auto';
 send(s);
-});
+};
 
-box.addEventListener("input",()=>{
-box.style.height="auto";
-box.style.height=Math.min(box.scrollHeight,130)+"px";
-});
+box.oninput=()=>{
+box.style.height='auto';
+box.style.height=Math.min(box.scrollHeight,150)+'px';
+};
 
-box.addEventListener("keydown",e=>{
-if(e.key==="Enter"&&!e.shiftKey){
+box.onkeydown=e=>{
+if(e.key==='Enter'&&!e.shiftKey){
 e.preventDefault();
 form.requestSubmit();
 }
-});
+};
 
-document.getElementById("newChat").addEventListener("click",newChat);
+document.getElementById('newChat').onclick=newChat;
 
-document.getElementById("clearBtn").addEventListener("click",()=>{
-const c=current();
-if(!c)return;
-
-c.messages=[];
-c.title="Nouvelle discussion";
-
-save();
-render();
-
-status.textContent="Discussion effacée.";
-});
-
-document.getElementById("schoolBtn").addEventListener("click",()=>{
-box.value="Aide-moi à comprendre cet exercice étape par étape : ";
+document.querySelectorAll('[data-prompt]').forEach(b=>{
+b.onclick=()=>{
+box.value=b.dataset.prompt;
 box.focus();
-box.setSelectionRange(box.value.length,box.value.length);
+};
 });
 
 renderHistory();
@@ -311,10 +283,9 @@ if(conversations.length){
 activeId=conversations[0].id;
 render();
 }else{
-newChat();
+welcome.hidden=false;
 }
 
 })();
 </script>
-</body>
-</html>
+</body></html>
